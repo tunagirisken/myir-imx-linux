@@ -6,7 +6,6 @@
 /dts-v1/;
 
 #include <dt-bindings/usb/pd.h>
-#include <dt-bindings/gpio/gpio.h>
 #include "imx93.dtsi"
 
 &ele_mu {
@@ -795,13 +794,6 @@
 		>;
 	};
 
-	pinctrl_gpio4_lte: gpio4-lte-grp {
-		fsl,pins = <
-			MX93_PAD_ENET1_TD3__GPIO4_IO02 0xFE
-			MX93_PAD_ENET1_TD2__GPIO4_IO03 0xFE
-			MX93_PAD_ENET2_MDIO__GPIO4_IO15 0xFE
-		>;
-	};
 
 	pinctrl_uart1: uart1grp {
 		fsl,pins = <
@@ -1029,10 +1021,4 @@
 			bus-type = <4>;
 		};
 	};
-};
-
-&gpio4 {
-	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_gpio4_lte>;
-	status = "okay";
 };
