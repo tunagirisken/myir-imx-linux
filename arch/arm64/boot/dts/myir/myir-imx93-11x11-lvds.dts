@@ -80,7 +80,6 @@
 		pinctrl-0 = <&lvds1_tpcs_pins>;
 		interrupt-parent = <&gpio3>;
 		interrupts = <25 IRQ_TYPE_EDGE_FALLING>;
-		reset-gpios = <&at9555 7 GPIO_ACTIVE_LOW>;
 		touchscreen-size-x=<1024>;
 		touchscreen-size-y=<600>;
 		status = "okay";
