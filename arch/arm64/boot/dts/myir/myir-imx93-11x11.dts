@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 /*
  * Copyright 2022 NXP
- * MYiR i.MX93 11x11 EVK Device Tree
+ * MYiR i.MX93 11x11 EVK Device Tree - Clean Minimal Version
  */
 
 /dts-v1/;
@@ -15,6 +15,7 @@
 	compatible = "fsl,imx93-11x11-evk", "fsl,imx93";
 
 	chosen {
+		bootargs = "console=ttyLP0,115200 earlycon root=/dev/mmcblk0p2 rootwait rw firmware_class.path=/nonexistent usbcore.autosuspend=-1 initcall_debug ignore_loglevel";
 		stdout-path = &lpuart1;
 	};
 
@@ -29,12 +30,6 @@
 			alloc-ranges = <0 0x80000000 0 0x40000000>;
 			size = <0 0x10000000>;
 			linux,cma-default;
-		};
-
-		ethosu_mem: ethosu_region@B0000000 {
-			compatible = "shared-dma-pool";
-			reusable;
-			reg = <0x0 0xB0000000 0x0 0x8000000>;
 		};
 
 		vdev0vring0: vdev0vring0@a4000000 {
@@ -86,46 +81,6 @@
 		fsl,startup-delay-ms = <500>;
 	};
 
-	ethosu {
-		compatible = "arm,ethosu";
-		fsl,cm33-proc = <&cm33>;
-		memory-region = <&ethosu_mem>;
-		power-domains = <&mlmix>;
-	};
-
-	panel_powr1: regulator-panel_powr1 {
-		compatible = "regulator-fixed";
-		regulator-name = "panel-power1";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpios = <&gpio1 10 GPIO_ACTIVE_LOW>;
-		enable-active-high;
-		regulator-boot-on;
-		regulator-always-on;
-	};
-
-	reg_panel_powr2: regulator-panel {
-		compatible = "regulator-fixed";
-		regulator-name = "panel-power2";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpios = <&at9555 0 GPIO_ACTIVE_LOW>;
-		enable-active-high;
-		regulator-boot-on;
-		regulator-always-on;
-	};
-
-	reg_5640_powr2: regulator-5640 {
-		compatible = "regulator-fixed";
-		regulator-name = "5640-power";
-		regulator-min-microvolt = <3300000>;
-		regulator-max-microvolt = <3300000>;
-		gpios = <&at9555 5 GPIO_ACTIVE_HIGH>;
-		enable-active-high;
-		regulator-boot-on;
-		regulator-always-on;
-	};
-
 	reg_vdd_12v: regulator-vdd-12v {
 		compatible = "regulator-fixed";
 		regulator-name = "reg_vdd_12v";
@@ -141,22 +96,6 @@
 		regulator-max-microvolt = <1800000>;
 	};
 
-	reg_dvdd_sel: regulator-dvdd_sel {
-		compatible = "regulator-fixed";
-		regulator-name = "DVDD_SEL";
-		enable-active-high;
-		startup-delay-us = <2000>;
-	};
-
-	reg_dvdd_1v2: regulator-dvdd {
-		compatible = "regulator-fixed";
-		regulator-name = "DVDD_1V2";
-		regulator-min-microvolt = <1200000>;
-		regulator-max-microvolt = <1200000>;
-		enable-active-high;
-		vin-supply = <&reg_dvdd_sel>;
-	};
-
 	reg_vdd_3v3: regulator-vdd {
 		compatible = "regulator-fixed";
 		regulator-name = "VDD_3V3";
@@ -164,31 +103,6 @@
 		regulator-max-microvolt = <3300000>;
 		startup-delay-us = <4000>;
 		enable-active-high;
-	};
-
-	reg_vddio_1v8: regulator-vddo {
-		compatible = "regulator-fixed";
-		regulator-name = "VDDIO_1V8";
-		regulator-min-microvolt = <1800000>;
-		regulator-max-microvolt = <1800000>;
-		startup-delay-us = <4000>;
-		enable-active-high;
-		vin-supply = <&reg_vdd_3v3>;
-	};
-
-	reg_vaa_sel: regulator-vaa_sel {
-		compatible = "regulator-fixed";
-		regulator-name = "VAA_SEL";
-		enable-active-high;
-	};
-
-	reg_avdd_2v8: regulator-avdd {
-		compatible = "regulator-fixed";
-		regulator-name = "AVDD_2V8";
-		regulator-min-microvolt = <2800000>;
-		regulator-max-microvolt = <2800000>;
-		enable-active-high;
-		vin-supply = <&reg_vaa_sel>;
 	};
 
 	reg_lte_power: regulator-lte-power {
@@ -200,6 +114,19 @@
 		enable-active-high;
 		startup-delay-us = <50000>;
 		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	reg_lte_on: regulator-lte-on {
+		compatible = "regulator-fixed";
+		regulator-name = "lte-on";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpio2 5 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		startup-delay-us = <700000>;
+		regulator-boot-on;
+		regulator-always-on;
 	};
 
 	reg_lte_usb: regulator-lte-usb {
@@ -209,17 +136,14 @@
 		regulator-max-microvolt = <3300000>;
 		gpio = <&gpio4 3 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
-		startup-delay-us = <5000>;
+		startup-delay-us = <10000>;
 		off-on-delay-us = <100000>;
 		vin-supply = <&reg_lte_power>;
 	};
 
-	usdhc3_pwrseq: usdhc3_pwrseq {
-		compatible = "mmc-pwrseq-simple";
-	};
-
 	gpio-keys {
 		compatible = "gpio-keys";
+		status = "disabled";
 		autorepeat;
 		pinctrl-names = "default";
 		pinctrl-0 = <&pinctrl_key>;
@@ -233,13 +157,6 @@
 
 	leds {
 		compatible = "gpio-leds";
-
-		led-user {
-			label = "93x:led1";
-			gpios = <&at9555 10 GPIO_ACTIVE_HIGH>;
-			max-brightness = <255>;
-			linux,default-trigger = "heartbeat";
-		};
 
 		led-sys {
 			label = "93x:led2";
@@ -285,13 +202,6 @@
 		reg = <0x50>;
 		pagesize = <32>;
 	};
-/*
-	rtc: rtc@32 {
-		compatible = "epson,rx8025t";
-		reg = <0x32>;
-		status = "okay";
-	};
-*/
 };
 
 &lpi2c2 {
@@ -302,16 +212,6 @@
 	pinctrl-0 = <&pinctrl_lpi2c2>;
 	pinctrl-1 = <&pinctrl_lpi2c2>;
 	status = "okay";
-
-	at9555: at9555@20 {
-		compatible = "analogtek,at9555";
-		reg = <0x20>;
-		#gpio-cells = <2>;
-		gpio_base = <130>;
-		interrupt-controller;
-		#interrupt-cells = <2>;
-		status = "okay";
-	};
 
 	pmic@25 {
 		compatible = "nxp,pca9451a";
@@ -399,9 +299,6 @@
 &lpuart3 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_uart3>;
-	rts-gpios = <&at9555 12 GPIO_ACTIVE_HIGH>;
-	rs485-rx-during-tx;
-	linux,rs485-enabled-at-boot-time;
 	status = "okay";
 };
 
@@ -495,13 +392,6 @@
 		>;
 	};
 
-	pinctrl_lpi2c3: lpi2c3grp {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO28__LPI2C3_SDA		0x40000b9e
-			MX93_PAD_GPIO_IO29__LPI2C3_SCL		0x40000b9e
-		>;
-	};
-
 	/* UART Interfaces */
 	pinctrl_uart1: uart1grp {
 		fsl,pins = <
@@ -514,15 +404,6 @@
 		fsl,pins = <
 			MX93_PAD_GPIO_IO14__LPUART3_TX		0x0000057E
 			MX93_PAD_GPIO_IO15__LPUART3_RX		0x0000057E
-		>;
-	};
-
-	pinctrl_uart5: uart5grp {
-		fsl,pins = <
-			MX93_PAD_DAP_TDO_TRACESWO__LPUART5_TX	0x31e
-			MX93_PAD_DAP_TDI__LPUART5_RX		0x31e
-			MX93_PAD_DAP_TMS_SWDIO__LPUART5_RTS_B	0x31e
-			MX93_PAD_DAP_TCLK_SWCLK__LPUART5_CTS_B	0x31e
 		>;
 	};
 
@@ -624,52 +505,17 @@
 		>;
 	};
 
-	/* USDHC3 - WiFi/SDIO */
-	pinctrl_usdhc3: usdhc3grp {
-		fsl,pins = <
-			MX93_PAD_SD3_CLK__USDHC3_CLK		0x1582
-			MX93_PAD_SD3_CMD__USDHC3_CMD		0x40001382
-			MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x40001382
-			MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x40001382
-			MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x40001382
-			MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x40001382
-		>;
-	};
-
-	pinctrl_usdhc3_100mhz: usdhc3-100mhzgrp {
-		fsl,pins = <
-			MX93_PAD_SD3_CLK__USDHC3_CLK		0x158e
-			MX93_PAD_SD3_CMD__USDHC3_CMD		0x4000138e
-			MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x4000138e
-			MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x4000138e
-			MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x4000138e
-			MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x4000138e
-		>;
-	};
-
-	pinctrl_usdhc3_200mhz: usdhc3-200mhzgrp {
-		fsl,pins = <
-			MX93_PAD_SD3_CLK__USDHC3_CLK		0x15fe
-			MX93_PAD_SD3_CMD__USDHC3_CMD		0x400013fe
-			MX93_PAD_SD3_DATA0__USDHC3_DATA0	0x400013fe
-			MX93_PAD_SD3_DATA1__USDHC3_DATA1	0x400013fe
-			MX93_PAD_SD3_DATA2__USDHC3_DATA2	0x400013fe
-			MX93_PAD_SD3_DATA3__USDHC3_DATA3	0x400013fe
-		>;
-	};
-
 	/* GPIO - LTE Modem */
 	pinctrl_gpio2_lte: gpio2-lte-grp {
 		fsl,pins = <
-			MX93_PAD_GPIO_IO05__GPIO2_IO05		0x140
+			MX93_PAD_GPIO_IO05__GPIO2_IO05		0xFE
 		>;
 	};
 
 	pinctrl_gpio4_lte: gpio4-lte-grp {
 		fsl,pins = <
-			MX93_PAD_ENET1_TD3__GPIO4_IO02		0x140
-			MX93_PAD_ENET1_TD2__GPIO4_IO03		0x140
-			MX93_PAD_ENET2_MDIO__GPIO4_IO15		0x140
+			MX93_PAD_ENET1_TD2__GPIO4_IO03		0xFE
+			MX93_PAD_ENET2_MDIO__GPIO4_IO15		0xFE
 		>;
 	};
 
@@ -683,24 +529,6 @@
 	pinctrl_sysled: pinctrlsysled {
 		fsl,pins = <
 			MX93_PAD_SD3_CMD__GPIO3_IO21		0x0000051E
-		>;
-	};
-
-	pinctrl_rgb: pinctrlrgb {
-		fsl,pins = <
-			MX93_PAD_PDM_BIT_STREAM1__GPIO1_IO10	0x0000051E
-		>;
-	};
-
-	pinctrl_lt9611: pinctrl9611 {
-		fsl,pins = <
-			MX93_PAD_SD3_DATA1__GPIO3_IO23		0x0000057E
-		>;
-	};
-
-	pinctrl_tyint: typecint {
-		fsl,pins = <
-			MX93_PAD_GPIO_IO29__GPIO2_IO29		0x0000051E
 		>;
 	};
 };

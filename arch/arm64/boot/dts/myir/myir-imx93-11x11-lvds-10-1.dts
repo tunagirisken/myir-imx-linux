@@ -109,8 +109,7 @@
 		
 		synaptics,x-rotation;
 		synaptics,y-rotation;
-	  irq-gpios = <&gpio3 25 GPIO_ACTIVE_HIGH>;	
-		reset-gpios = <&at9555 7 GPIO_ACTIVE_HIGH>;
+    	irq-gpios = <&gpio3 25 GPIO_ACTIVE_HIGH>;	
 		status = "okay";
 
 	};
