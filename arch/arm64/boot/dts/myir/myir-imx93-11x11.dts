@@ -15,7 +15,7 @@
 	compatible = "fsl,imx93-11x11-evk", "fsl,imx93";
 
 	chosen {
-		bootargs = "console=ttyLP0,115200 earlycon root=/dev/mmcblk0p2 rootwait rw firmware_class.path=/nonexistent usbcore.autosuspend=-1 initcall_debug ignore_loglevel";
+		bootargs = "console=ttyLP0,115200 earlycon root=/dev/mmcblk0p2 rootwait rw usbcore.autosuspend=-1";
 		stdout-path = &lpuart1;
 	};
 
