@@ -106,10 +106,10 @@
 		
 		interrupt-parent = <&gpio3>;
 		interrupts = <25  IRQ_TYPE_EDGE_FALLING>;
-		
+
 		synaptics,x-rotation;
 		synaptics,y-rotation;
-    	irq-gpios = <&gpio3 25 GPIO_ACTIVE_HIGH>;	
+		irq-gpios = <&gpio3 25 GPIO_ACTIVE_HIGH>;
 		status = "okay";
 
 	};
