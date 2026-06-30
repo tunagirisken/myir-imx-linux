@@ -122,7 +122,7 @@
 		regulator-name = "lte-on";
 		regulator-min-microvolt = <3300000>;
 		regulator-max-microvolt = <3300000>;
-		gpio = <&gpio2 5 GPIO_ACTIVE_HIGH>;
+		gpio = <&gpio2 6 GPIO_ACTIVE_HIGH>;
 		enable-active-high;
 		startup-delay-us = <700000>;
 		regulator-boot-on;
