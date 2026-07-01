@@ -19,6 +19,10 @@
 		stdout-path = &lpuart1;
 	};
 
+	aliases {
+		rtc0 = &rtc_ext;
+	};
+
 	reserved-memory {
 		#address-cells = <2>;
 		#size-cells = <2>;
@@ -287,6 +291,11 @@
 				regulator-always-on;
 			};
 		};
+	};
+
+	rtc_ext: rtc@6f {
+		compatible = "microchip,mcp7940x";
+		reg = <0x6f>;
 	};
 };
 
