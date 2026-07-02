@@ -21,6 +21,7 @@
 
 	aliases {
 		rtc0 = &rtc_ext;
+		rtc1 = &bbnsm_rtc;
 	};
 
 	reserved-memory {
