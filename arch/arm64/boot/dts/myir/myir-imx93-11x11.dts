@@ -146,6 +146,28 @@
 		vin-supply = <&reg_lte_power>;
 	};
 
+	reg_can_5v: regulator-can-5v {
+		compatible = "regulator-fixed";
+		regulator-name = "can-5v";
+		regulator-min-microvolt = <5000000>;
+		regulator-max-microvolt = <5000000>;
+		gpio = <&gpio2 28 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
+	reg_can_3v3: regulator-can-3v3 {
+		compatible = "regulator-fixed";
+		regulator-name = "can-3v3";
+		regulator-min-microvolt = <3300000>;
+		regulator-max-microvolt = <3300000>;
+		gpio = <&gpio2 16 GPIO_ACTIVE_HIGH>;
+		enable-active-high;
+		regulator-boot-on;
+		regulator-always-on;
+	};
+
 	gpio-keys {
 		compatible = "gpio-keys";
 		status = "disabled";
@@ -368,7 +390,7 @@
 
 &gpio2 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_gpio2_lte>;
+	pinctrl-0 = <&pinctrl_gpio2_lte>, <&pinctrl_gpio2_can_pwr>;
 	status = "okay";
 };
 
@@ -519,6 +541,14 @@
 	pinctrl_gpio2_lte: gpio2-lte-grp {
 		fsl,pins = <
 			MX93_PAD_GPIO_IO06__GPIO2_IO06		0xFE
+		>;
+	};
+
+	/* GPIO - CAN Transceiver Power (5V/3.3V enable) */
+	pinctrl_gpio2_can_pwr: gpio2-can-pwr-grp {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO28__GPIO2_IO28		0xFE
+			MX93_PAD_GPIO_IO16__GPIO2_IO16		0xFE
 		>;
 	};
 
