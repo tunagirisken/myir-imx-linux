@@ -182,6 +182,24 @@
 		};
 	};
 
+	/*
+	 * EC200U MAIN_RI: idles high, pulses low on every URC the modem
+	 * routes to RI (incoming SMS, call, data). Wakes the system from
+	 * freeze and mem suspend.
+	 */
+	lte-ri-keys {
+		compatible = "gpio-keys";
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_lte_ri>;
+
+		lte_ri: lte-ri {
+			label = "LTE MAIN_RI";
+			linux,code = <KEY_WAKEUP>;
+			gpios = <&gpio4 25 GPIO_ACTIVE_LOW>;
+			wakeup-source;
+		};
+	};
+
 	leds {
 		compatible = "gpio-leds";
 
@@ -390,13 +408,14 @@
 
 &gpio2 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_gpio2_lte>, <&pinctrl_gpio2_can_pwr>;
+	pinctrl-0 = <&pinctrl_gpio2_lte>, <&pinctrl_gpio2_lte_ctrl>,
+		    <&pinctrl_gpio2_can_pwr>;
 	status = "okay";
 };
 
 &gpio4 {
 	pinctrl-names = "default";
-	pinctrl-0 = <&pinctrl_gpio4_lte>;
+	pinctrl-0 = <&pinctrl_gpio4_lte>, <&pinctrl_gpio4_lte_dtr_status>;
 	status = "okay";
 };
 
@@ -544,6 +563,20 @@
 		>;
 	};
 
+	/*
+	 * EC200U RESET_N (GPIO2_IO05), W_DISABLE# (GPIO2_IO08) and WAKEUP_IN
+	 * (GPIO2_IO09): each pad drives the gate of an inverting NMOS stage
+	 * with no gate pull-down on the board. Pull-down keeps the stages off,
+	 * so the modem is out of reset, RF enabled and WAKEUP_IN released.
+	 */
+	pinctrl_gpio2_lte_ctrl: gpio2-lte-ctrl-grp {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO05__GPIO2_IO05		0x51e
+			MX93_PAD_GPIO_IO08__GPIO2_IO08		0x51e
+			MX93_PAD_GPIO_IO09__GPIO2_IO09		0x51e
+		>;
+	};
+
 	/* GPIO - CAN Transceiver Power (5V/3.3V enable) */
 	pinctrl_gpio2_can_pwr: gpio2-can-pwr-grp {
 		fsl,pins = <
@@ -556,6 +589,28 @@
 		fsl,pins = <
 			MX93_PAD_ENET1_TD2__GPIO4_IO03		0xFE
 			MX93_PAD_ENET2_MDIO__GPIO4_IO15		0xFE
+		>;
+	};
+
+	/*
+	 * EC200U MAIN_DTR (GPIO4_IO18) and STATUS (GPIO4_IO27), both direct
+	 * 1.8 V lines. DTR is a GPIO input without pull, so only the modem's
+	 * internal pull-up sets the level: high DTR is a sleep condition, and
+	 * an i.MX93 pull-up would back-feed the modem while it is unpowered.
+	 * STATUS is a modem output; pull-down reads it low while the modem
+	 * is unpowered.
+	 */
+	pinctrl_gpio4_lte_dtr_status: gpio4-lte-dtr-status-grp {
+		fsl,pins = <
+			MX93_PAD_ENET2_TD1__GPIO4_IO18		0x11e
+			MX93_PAD_ENET2_RD3__GPIO4_IO27		0x51e
+		>;
+	};
+
+	/* LTE MAIN_RI input, pull-up keeps it high while the modem is unpowered */
+	pinctrl_lte_ri: lte-ri-grp {
+		fsl,pins = <
+			MX93_PAD_ENET2_RD1__GPIO4_IO25		0x31e
 		>;
 	};
 
