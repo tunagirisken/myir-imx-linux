@@ -230,6 +230,8 @@
 &flexcan1 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_flexcan1>;
+	/* Bus activity wakes the SoC from suspend via FlexCAN self-wake (GPR stop mode) */
+	wakeup-source;
 	status = "okay";
 };
 
