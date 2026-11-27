@@ -205,6 +205,10 @@
 #define FLEXCAN_MB_CNT_TIMESTAMP(x)	((x) & 0xffff)
 
 #define FLEXCAN_TIMEOUT_US		(250)
+/* Nominal bit times covering the longest frame (64-byte CAN FD payload sent
+ * at the nominal bitrate, with stuffing and intermission).
+ */
+#define FLEXCAN_LPM_ACK_BITS		(1000)
 
 /* Structure of the message buffer */
 struct flexcan_mb {
@@ -470,10 +474,24 @@ static struct flexcan_mb __iomem *flexcan_get_mb(const struct flexcan_priv *priv
 		(&priv->regs->mb[bank][priv->mb_size * mb_index]);
 }
 
+/* The controller enters or leaves stop/disable mode only after the frame on
+ * the bus ends, so LPM_ACK can lag the request by a whole frame.
+ */
+static unsigned int flexcan_lpm_ack_timeout_us(const struct flexcan_priv *priv)
+{
+	u32 bitrate = priv->can.bittiming.bitrate;
+
+	if (!bitrate)
+		return FLEXCAN_TIMEOUT_US;
+
+	return max_t(unsigned int, FLEXCAN_TIMEOUT_US,
+		     DIV_ROUND_UP(FLEXCAN_LPM_ACK_BITS * USEC_PER_SEC, bitrate));
+}
+
 static int flexcan_low_power_enter_ack(struct flexcan_priv *priv)
 {
 	struct flexcan_regs __iomem *regs = priv->regs;
-	unsigned int timeout = FLEXCAN_TIMEOUT_US / 10;
+	unsigned int timeout = flexcan_lpm_ack_timeout_us(priv) / 10;
 
 	while (timeout-- && !(priv->read(&regs->mcr) & FLEXCAN_MCR_LPM_ACK))
 		udelay(10);
@@ -487,7 +505,7 @@ static int flexcan_low_power_enter_ack(struct flexcan_priv *priv)
 static int flexcan_low_power_exit_ack(struct flexcan_priv *priv)
 {
 	struct flexcan_regs __iomem *regs = priv->regs;
-	unsigned int timeout = FLEXCAN_TIMEOUT_US / 10;
+	unsigned int timeout = flexcan_lpm_ack_timeout_us(priv) / 10;
 
 	while (timeout-- && (priv->read(&regs->mcr) & FLEXCAN_MCR_LPM_ACK))
 		udelay(10);
@@ -2236,8 +2254,14 @@ static int __maybe_unused flexcan_suspend(struct device *device)
 		if (device_may_wakeup(device)) {
 			enable_irq_wake(dev->irq);
 			err = flexcan_enter_stop_mode(priv);
-			if (err)
+			if (err) {
+				/* The PM core does not resume a device whose suspend
+				 * failed; drop the stop request or reception stays off.
+				 */
+				flexcan_exit_stop_mode(priv);
+				disable_irq_wake(dev->irq);
 				return err;
+			}
 		} else {
 			err = flexcan_chip_stop(dev);
 			if (err)
