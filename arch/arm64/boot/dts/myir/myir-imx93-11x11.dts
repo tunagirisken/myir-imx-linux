@@ -168,6 +168,13 @@
 		regulator-always-on;
 	};
 
+	/* Y4 crystal on the MCP2515 OSC1/OSC2 pins */
+	clk_mcp2515: clock-mcp2515 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <20000000>;
+	};
+
 	gpio-keys {
 		compatible = "gpio-keys";
 		status = "disabled";
@@ -233,6 +240,33 @@
 	/* Bus activity wakes the SoC from suspend via FlexCAN self-wake (GPR stop mode) */
 	wakeup-source;
 	status = "okay";
+};
+
+&flexcan2 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_flexcan2>;
+	status = "okay";
+};
+
+/* CAN3: MCP2515 (U24) on LPSPI4, chip select PCS1 driven as a GPIO */
+&lpspi4 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_lpspi4>;
+	cs-gpios = <&gpio2 17 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	/*
+	 * mcp251x needs the INT line, and U24 pin 12 (INT) is not routed to the
+	 * SoM on TCU100-M2-02. Enable once INT is wired to a GPIO and add
+	 * interrupt-parent/interrupts (IRQ_TYPE_LEVEL_LOW) for that GPIO.
+	 */
+	can_mcp2515: can@0 {
+		compatible = "microchip,mcp2515";
+		reg = <0>;
+		clocks = <&clk_mcp2515>;
+		spi-max-frequency = <10000000>;
+		status = "disabled";
+	};
 };
 
 &lpi2c1 {
@@ -408,6 +442,12 @@
 	status = "okay";
 };
 
+&gpio1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_gpio1>;
+	status = "okay";
+};
+
 &gpio2 {
 	pinctrl-names = "default";
 	pinctrl-0 = <&pinctrl_gpio2_lte>, <&pinctrl_gpio2_lte_ctrl>,
@@ -427,6 +467,23 @@
 		fsl,pins = <
 			MX93_PAD_PDM_BIT_STREAM0__CAN1_RX	0x0000057E
 			MX93_PAD_PDM_CLK__CAN1_TX		0x0000057E
+		>;
+	};
+
+	pinctrl_flexcan2: flexcan2grp {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO25__CAN2_TX		0x0000057E
+			MX93_PAD_GPIO_IO27__CAN2_RX		0x0000057E
+		>;
+	};
+
+	/* SPI4 to the MCP2515; PCS1 (GPIO_IO17) muxed as GPIO for cs-gpios */
+	pinctrl_lpspi4: lpspi4grp {
+		fsl,pins = <
+			MX93_PAD_GPIO_IO17__GPIO2_IO17		0x3fe
+			MX93_PAD_GPIO_IO19__LPSPI4_SIN		0x3fe
+			MX93_PAD_GPIO_IO20__LPSPI4_SOUT		0x3fe
+			MX93_PAD_GPIO_IO21__LPSPI4_SCK		0x3fe
 		>;
 	};
 
@@ -555,6 +612,13 @@
 			MX93_PAD_SD2_DATA2__USDHC2_DATA2	0x400013fe
 			MX93_PAD_SD2_DATA3__USDHC2_DATA3	0x400013fe
 			MX93_PAD_SD2_VSELECT__USDHC2_VSELECT	0x51e
+		>;
+	};
+
+	/* GPIO - SAI1_RXD0 pad as GPIO1_IO14 */
+	pinctrl_gpio1: gpio1grp {
+		fsl,pins = <
+			MX93_PAD_SAI1_RXD0__GPIO1_IO14		0xFE
 		>;
 	};
 
